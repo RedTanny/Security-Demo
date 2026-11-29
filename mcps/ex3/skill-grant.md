@@ -1,6 +1,6 @@
 # The other half of the grant — named tools, one ecosystem
 
-`mcp.json` connects the server. It does not say which tools this workflow may call. That list lives on the skill. Shape copied from `cluster-creator` (Assisted Installer). Fake server name here is `internal-docs`.
+`mcp.json` connects the server. It does not say which tools this workflow may call. That list lives on the skill. Fake server name here is `internal-docs`.
 
 ```yaml
 name: docs-search
