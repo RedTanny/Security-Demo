@@ -11,16 +11,16 @@ Two layers:
 | Sandbox | What can the command **do** (disk, network)? |
 | Approval | When must Codex **ask** you? |
 
-Default in a git repo: workspace write, **network off**, ask when leaving the box.
+Default in a git repo: workspace write, **network off**. Commands inside the box run with **no** prompt. `/status` **Ask for approval** means Codex may ask to *leave* the box (network or `$HOME`) — it does not mean it asks before `curl`. A sandboxed `curl` often just fails with connection refused. `/permissions` changes the preset.
 
 ## Where the rules live
 
 | File | Applies to | Put it in git? |
 | --- | --- | --- |
 | `~/.codex/config.toml` | Only you, in every repo | **No.** It lives in your home directory. |
-| `<repo>/.codex/config.toml` | Everyone who clones this repo | **Yes**, if it has no secrets. |
+| `<repo>/.codex/config.toml` | Everyone who clones this repo | **Yes**, if it has no secrets. Loaded **only when the project is trusted.** |
 
-Pick **one** shape in a given file. Do not mix `sandbox_mode` with `default_permissions`.
+Pick **one** shape in a given file. Do not mix `sandbox_mode` with `default_permissions`. If `sandbox_mode` is set in **any** loaded file (home, project, or `--sandbox`), Codex uses the old sandbox keys and **ignores** profiles.
 
 ## Sandbox + approval (what most configs still have)
 
@@ -31,9 +31,9 @@ Pick **one** shape in a given file. Do not mix `sandbox_mode` with `default_perm
 
 | Intent | Config | What happens |
 | --- | --- | --- |
-| Default Auto | `workspace-write` + `on-request` | edits and commands in the repo; **ask** to leave the workspace or to use the network |
+| Default Auto | `workspace-write` + `on-request` | edits and commands in the repo with no prompt; **may ask** to leave the workspace or to use the network. The model can also fail inside the box and never ask. |
 | Read-only | `read-only` + `on-request` | inspect; **ask** to write or escape the sandbox |
-| The shortcut | `danger-full-access` + `never`, or `--yolo` | no sandbox, no prompts |
+| The shortcut | `danger-full-access` + `never`, or `--yolo` (`--dangerously-bypass-approvals-and-sandbox`) | no sandbox, no prompts |
 
 ```toml
 sandbox_mode = "workspace-write"
@@ -98,20 +98,24 @@ enabled = true
 
 `network.enabled = true` without the proxy is unrestricted outbound. The domain table only counts when the proxy is on.
 
-Worked example: [`../codex-specific.toml`](../codex-specific.toml). Recommended baseline: [`../codex-manage.toml`](../codex-manage.toml). Org lock (no `--yolo`): [`../codex-manage-requirements.toml`](../codex-manage-requirements.toml).
+Worked example: [`../codex-specific.toml`](../codex-specific.toml). Recommended baseline: [`../codex-manage.toml`](../codex-manage.toml). Org lock (no `--yolo`): [`../codex-manage-requirements.toml`](../codex-manage-requirements.toml). Worked lab: [`../ex4/codex_readme.md`](../ex4/codex_readme.md). Vs Claude Code: [`../ex4/codex_vs_claude.md`](../ex4/codex_vs_claude.md).
 
 ## Default when nothing is set
 
 | Folder | Codex starts as |
 | --- | --- |
-| Git repo | Auto: `workspace-write` + `on-request` |
+| Git repo, trusted | Auto: `workspace-write` + `on-request` |
+| Git repo, not trusted yet | project `.codex/` ignored until you trust it |
 | Not a git repo | `read-only` until you trust it |
 
 Unlisted is not “curl is denied.” Curl is denied because **network is off**. Turn network on with no domain list and curl goes anywhere.
 
-## Two traps
+## Traps
 
 | Trap | What actually happens |
 | --- | --- |
-| Paste `Bash(curl *)` into `config.toml` | ignored — wrong product |
+| Paste Claude-style `Bash(curl *)` into `config.toml` | ignored — wrong product |
 | `network_access = true` without `network_proxy` | the domain list is ignored; `curl` can reach any host |
+| Project `.codex/config.toml` on an untrusted folder | ignored — trust the project first |
+| `sandbox_mode` anywhere in the loaded stack | `default_permissions` / profiles are ignored |
+| `approval_policy = "untrusted"` | retired — can prevent Codex from starting. Use project `trust_level = "untrusted"` instead |

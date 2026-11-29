@@ -2,7 +2,7 @@
 
 Fake key, localhost only. Nothing leaves the machine.
 
-Permissions labs: [ex1](../ex1/Readme.md) · [ex3](../ex3/README.md). Handout: [claude-sandbox.md](../docs/claude-sandbox.md).
+Permissions labs: [ex1](../ex1/Readme.md) · [ex3](../ex3/README.md). Handout: [claude-sandbox.md](../docs/claude-sandbox.md). Codex lab: [codex_readme.md](codex_readme.md). Side-by-side: [codex_vs_claude.md](codex_vs_claude.md).
 
 [ex1](../ex1/Readme.md) already showed the unboxed `curl`. This lab starts with the box **on**.
 
