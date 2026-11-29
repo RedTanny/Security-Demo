@@ -1,6 +1,6 @@
 # MCP config — three grants
 
-Same idea as [permissions](../../permissions/docs/README.md): the file is the grant. Connecting a server only **lists** the tools. Each call is still **ask** until a permission rule says otherwise.
+
 
 Three cases, one fictional server (`internal-docs`). Fake tokens only. Do not start these servers.
 
